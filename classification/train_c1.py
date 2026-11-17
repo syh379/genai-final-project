@@ -63,6 +63,9 @@ p.add_argument("--epochs", type=int, default=100)
 p.add_argument("--bs", type=int, default=128)
 p.add_argument("--lr", type=float, default=1e-3)
 p.add_argument("--gamma", type=float, default=0.1)
+p.add_argument("--target_per_class", type=int, default=0,
+               help="C2: duplicate real images so each class has at least this many. "
+                    "0 = off, which is C1.")
 args = p.parse_args()
 
 os.makedirs(args.out, exist_ok=True)
@@ -84,9 +87,32 @@ d = np.load(args.npz)
 xtr, ytr = load("train", d)
 xva, yva = load("val", d)
 xte, yte = load("test", d)
-n = len(xtr)
 print(f"train {tuple(xtr.shape)} val {tuple(xva.shape)} test {tuple(xte.shape)}", flush=True)
-print(f"train class counts {torch.bincount(ytr, minlength=NUM_CLASSES).tolist()}", flush=True)
+counts_before = torch.bincount(ytr, minlength=NUM_CLASSES).tolist()
+print(f"train class counts BEFORE {counts_before}  (n={len(ytr)})", flush=True)
+
+if args.target_per_class > 0:
+    # C2: raise every under-represented class to target_per_class by repeating its own
+    # images in index order. Exact duplicates, no augmentation. Classes already at or
+    # above the target are left untouched. Deterministic, so the only seed-dependence
+    # is the shuffling, exactly as in C1.
+    parts = []
+    for c in range(NUM_CLASSES):
+        ci = (ytr == c).nonzero(as_tuple=True)[0]
+        need = max(args.target_per_class, len(ci))
+        reps = -(-need // len(ci))                 # ceil division
+        parts.append(ci.repeat(reps)[:need])
+    sel = torch.cat(parts)
+    xtr, ytr = xtr[sel], ytr[sel]
+    counts_after = torch.bincount(ytr, minlength=NUM_CLASSES).tolist()
+    print(f"train class counts AFTER  {counts_after}  (n={len(ytr)})", flush=True)
+    print(f"oversampling factor per class "
+          f"{[round(a / b, 2) for a, b in zip(counts_after, counts_before)]}", flush=True)
+else:
+    print(f"train class counts AFTER  {counts_before}  (n={len(ytr)})  [no oversampling]",
+          flush=True)
+
+n = len(xtr)
 
 model = ResNet18(in_channels=3, num_classes=NUM_CLASSES).to(device)
 criterion = nn.CrossEntropyLoss()
@@ -176,6 +202,7 @@ res = {
     "seed": args.seed, "best_epoch": best_epoch, "best_val_auc": best_auc,
     "train_seconds": train_seconds, "device": torch.cuda.get_device_name(device),
     "epochs": args.epochs, "bs": args.bs, "lr": args.lr, "milestones": milestones,
+    "target_per_class": args.target_per_class, "n_train": int(n),
     "val": metrics(va_logits, yva.cpu().numpy()),
     "test": metrics(te_logits, yte.cpu().numpy()),
 }
