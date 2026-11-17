@@ -98,5 +98,5 @@ json.dump({"per_seed": {str(s): {k: float(rows['test'][i][k]) for k in
                                                 float(np.std([recalls[s][c] for s in SEEDS], ddof=1))]
                                      for c in range(7)},
            "paper": PAPER},
-          open(RUN / "c1_summary.json", "w"), indent=1)
-print(f"\nwrote {RUN / 'c1_summary.json'}")
+          open(RUN / "summary.json", "w"), indent=1)
+print(f"\nwrote {RUN}/summary.json")
