@@ -1,0 +1,6 @@
+torch
+diffusers>=0.30
+huggingface-hub<2
+numpy
+matplotlib
+pillow
