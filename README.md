@@ -58,6 +58,15 @@ Study **memorization in class-conditional diffusion models** on DermaMNIST-C. Ou
 
 **Done for midway:** Working training + inference, at least one saved checkpoint (aim for checkpointing regularly if time permits so we can try to replicate the memorization curve downstream), example samples, and measured compute. A full memorization curve is a stretch goal.
 
+**Code (`diffusion/`):** `make_subset.py` → `configs/subset_2k_seed42.json` (subset IDs, committed), `train.py` (resumable, saves EMA checkpoints at `--ckpt_epochs`), `sample.py` (writes `samples_ep{N}.npz` with `images` uint8 `(N,28,28,3)` cropped back to 28×28 and `labels`), `plot_loss.py`. Memorization ratio: `memorization/ratio.py`. Colab driver: `diffusion/colab_baseline.ipynb`. Status, positive-control results and R2 run instructions: [docs/handoff_R2_colab.md](docs/handoff_R2_colab.md).
+
+```bash
+python diffusion/train.py --subset configs/subset_2k_seed42.json --out runs/linear_2k --amp
+python diffusion/sample.py --ckpt runs/linear_2k/ckpt_ep1000.pt
+```
+
+Note: the Zenodo `dermamnist_corrected_28.npz` split is 8,215 / 573 / 1,227, not the 8,208 / 575 / 1,232 quoted in the proposal.
+
 ### Member 3: Memorization evaluation + literature-replication check
 
 **Owner:** Varun
