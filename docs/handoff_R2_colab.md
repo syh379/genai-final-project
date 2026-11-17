@@ -15,7 +15,8 @@ The DDPM pipeline (subset → train → sample → memorization ratio) is writte
 | `diffusion/train.py` | Trains the DDPM. Resumable (`last.pt` every 50 epochs); saves EMA checkpoints `ckpt_ep{N}.pt` at 100, 250, 500, 1k, 1.5k, 2k, 3k, 4k epochs; logs `log.csv` |
 | `diffusion/sample.py` | 100 samples/class from a checkpoint with full 1,000-step DDPM sampling → `samples_ep{N}.npz` (uint8 `(700,28,28,3)` + labels) and a grid PNG |
 | `diffusion/plot_loss.py` | Loss vs optimizer step with epoch axis |
-| `memorization/ratio.py` | Memorization ratio: fraction of samples whose nearest training image (pixel L2) is < 1/3 the distance of the second nearest. Per-class breakdown, nearest-neighbour pair images, curve over checkpoints |
+| `memorization/ratio.py` | Memorization ratio: fraction of samples whose nearest training image (pixel L2) is < 1/3 the distance of the second nearest. Per-class breakdown, nearest-neighbour pair images, curve over checkpoints. `--demean` ignores overall colour shifts |
+| `memorization/compare.py` | Plots memorization curves for several runs |
 | `diffusion/colab_baseline.ipynb` | Colab driver for all of the above |
 | `results/` | Results so far (below) |
 
@@ -64,6 +65,23 @@ Most-memorized samples at epoch 5,000 (top row: generated; bottom row: nearest t
 - Memorization starts late. Even with 70 images, nothing is flagged until about 2,000 epochs, and the curve has not plateaued at 5,000.
 - **Expectation for R2:** the training set is about 30× larger, so expect **near 0% overall at 4,000 epochs**. If anything is flagged, it should be in the two rarest classes (3 = df, 25 images; 6 = vasc, 29 images). That is still a valid baseline result. Report it per class.
 
+### Schedule comparison on the positive control (`results/pc70_cosine/`, `results/pc70_gap/`)
+
+Same setup as above with only the schedule changed. Cosine is `--schedule cosine`. Gap is linear with `--skip 100,350`, so training never sees t=100–350; sampling is unchanged.
+
+| Epoch | Linear (pixel) | Cosine (pixel) | Gap (pixel) | Linear (colour-inv.) | Cosine (colour-inv.) | Gap (colour-inv.) |
+|---|---|---|---|---|---|---|
+| 1,000 | 0% | 2.1% | 0% | 0% | 15.0% | 0% |
+| 2,000 | 2.9% | 2.9% | 0.7% | 47.9% | 51.4% | 9.3% |
+| 3,000 | 12.9% | 2.1% | 7.9% | 84.3% | 71.4% | 53.6% |
+| 5,000 | 39.3% | 5.0% | 28.6% | 100% | 91.4% | 87.9% |
+
+![schedule comparison](../results/memorization_compare.png)
+
+- Cosine only looks clean on the pixel metric. Its samples are training images with a colour cast, which pixel L2 misses. With the mean colour removed, it memorizes about as much as linear. That version still flags 0% of real test/val images, so report both.
+- Skipping t=100–350 delays memorization but doesn't stop it.
+- One seed and 140 samples per point, so differences under ~10 pp are noise.
+
 ## How to run R2 on Colab
 
 1. **Get access.** The repo is private. Create a GitHub fine-grained token with read access to `syh379/genai-final-project`. You need to be a collaborator; ask Cady to add you if you aren't. In Colab, add the token as a secret named `GITHUB_TOKEN` (key icon in the left sidebar) and enable notebook access.
@@ -73,7 +91,7 @@ Most-memorized samples at epoch 5,000 (top row: generated; bottom row: nearest t
 5. **R1 timing cell (~5 min).** Note the printed `s/step` for batch 128. Multiply by 64,000 to get R2's training time.
 6. **R2 training cell.** Writes to `MyDrive/genai-final-project/runs/linear_2k/`. **If Colab disconnects, rerun the setup cells and then this cell; it resumes from the last 50-epoch save.** Keep the tab active on the free tier.
 7. **R3 sampling cell.** Samples every checkpoint not yet sampled, 700 images each at 1,000 steps. You can run it after R2 finishes, or rerun it as checkpoints appear.
-8. **Last two cells.** Plot the loss curve and compute the memorization curve.
+8. **Last two cells.** Plot the loss curve and compute both memorization curves.
 
 **Rough time (to be confirmed by R1):**
 
@@ -91,11 +109,12 @@ Share the Drive folder `runs/linear_2k/` (checkpoints are about 36 MB each), or 
 
 - `config.json`, which records the GPU name, parameter count and settings
 - `log.csv`, which has per-epoch loss and cumulative training seconds (used for the compute section)
-- `loss.png`, `memorization.png`, `memorization.csv`
-- `samples_ep*.npz`, `samples_ep*.png`, `samples_ep*_nn.png`
+- `loss.png`, `memorization.png`, `memorization.csv`, `memorization_demean.png`, `memorization_demean.csv`
+- `samples_ep*.npz`, `samples_ep*.png`, `samples_ep*_nn.png`, `samples_ep*_nn_demean.png`
 - The GPU type and Colab tier, R1's `s/step`, and the sampling times printed by `sample.py`. Also note any disconnects and resumes.
 
 ## Open questions for after R2
 
+- Figure out the cosine colour cast before running cosine at full scale.
 - If R2's memorization curve is flat near zero, comparing linear, cosine and noise-skip schedules (RQ3) on memorization becomes "0 vs 0 vs 0". Before training those, we should pick a setting where the baseline memorizes measurably. Options: a smaller subset, a wider model (128 base channels), a larger batch (Gu et al. find it raises memorization), or more epochs on an A100. Whatever we choose must be the same for all three schedules.
 - The positive control could be extended to 10k epochs on the Mac to see where it plateaus (resume with `--epochs 10000`).

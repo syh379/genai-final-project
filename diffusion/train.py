@@ -15,6 +15,7 @@ p.add_argument("--npz", default="data/dermamnist_corrected_28.npz")
 p.add_argument("--subset", required=True)
 p.add_argument("--out", required=True)
 p.add_argument("--schedule", default="linear", choices=["linear", "cosine"])
+p.add_argument("--skip", help="lo,hi: skip these timesteps in training")
 p.add_argument("--base", type=int, default=64)
 p.add_argument("--bs", type=int, default=128)
 p.add_argument("--lr", type=float, default=1e-4)
@@ -47,6 +48,10 @@ opt = torch.optim.AdamW(model.parameters(), lr=args.lr)
 scaler = torch.amp.GradScaler(enabled=amp)
 sched = make_scheduler(args.schedule)
 alphas_cumprod = sched.alphas_cumprod.to(device)
+timesteps = torch.arange(sched.config.num_train_timesteps, device=device)
+if args.skip:
+    lo, hi = map(int, args.skip.split(","))
+    timesteps = timesteps[(timesteps < lo) | (timesteps > hi)]
 
 state_path = os.path.join(args.out, "last.pt")
 start_epoch, step, elapsed = 0, 0, 0.0
@@ -96,7 +101,7 @@ for epoch in range(start_epoch + 1, args.epochs + 1):
     for idx in torch.randperm(n, device=device).split(args.bs):
         x0, y = x_all[idx], y_all[idx]
         noise = torch.randn_like(x0)
-        t = torch.randint(0, sched.config.num_train_timesteps, (len(x0),), device=device)
+        t = timesteps[torch.randint(0, len(timesteps), (len(x0),), device=device)]
         a = alphas_cumprod[t].view(-1, 1, 1, 1)
         xt = a.sqrt() * x0 + (1 - a).sqrt() * noise
 
