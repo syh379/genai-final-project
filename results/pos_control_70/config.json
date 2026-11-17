@@ -1,0 +1,21 @@
+{
+ "npz": "data/dermamnist_corrected_28.npz",
+ "subset": "configs/subset_70_pc10_seed42.json",
+ "out": "runs/pos_control",
+ "schedule": "linear",
+ "base": 64,
+ "bs": 70,
+ "lr": 0.0001,
+ "warmup": 500,
+ "ema": 0.9999,
+ "epochs": 5000,
+ "ckpt_epochs": "250,500,1000,2000,3000,5000",
+ "save_every": 50,
+ "max_steps": null,
+ "amp": false,
+ "seed": 42,
+ "device": "mps",
+ "n_train": 70,
+ "steps_per_epoch": 1,
+ "params": 8953859
+}
