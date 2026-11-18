@@ -16,18 +16,28 @@ p.add_argument("--subset", required=True, help="subset json the DDPM was trained
 p.add_argument("--npz", default="data/dermamnist_corrected_28.npz")
 p.add_argument("--threshold", type=float, default=1 / 3)
 p.add_argument("--pairs", type=int, default=16, help="nearest-neighbour pairs to save per file")
-p.add_argument("--out", help="csv path; defaults to memorization.csv next to the first samples file")
+p.add_argument("--demean", action="store_true", help="remove per-image mean colour")
+p.add_argument("--out", help="csv path; defaults to next to the first samples file")
 args = p.parse_args()
+tag = "_demean" if args.demean else ""
+
+
+def feats(images):
+    x = torch.from_numpy(images).float().div(255).flatten(1, 2)
+    if args.demean:
+        x = x - x.mean(1, keepdim=True)
+    return x.flatten(1)
+
 
 idx = np.array(json.load(open(args.subset))["indices"])
 train = np.load(args.npz)["train_images"][idx]
-train_flat = torch.from_numpy(train.reshape(len(train), -1)).float() / 255
+train_flat = feats(train)
 
-out = args.out or os.path.join(os.path.dirname(args.samples[0]), "memorization.csv")
+out = args.out or os.path.join(os.path.dirname(args.samples[0]), f"memorization{tag}.csv")
 rows = []
 for path in args.samples:
     s = np.load(path)
-    x = torch.from_numpy(s["images"].reshape(len(s["images"]), -1)).float() / 255
+    x = feats(s["images"])
     d, nn = torch.cdist(x, train_flat).topk(2, largest=False)
     ratio = (d[:, 0] / d[:, 1]).numpy()
     mem = ratio < args.threshold
@@ -52,7 +62,7 @@ for path in args.samples:
     pairs = [np.concatenate([s["images"][i], train[nn[i, 0]]], axis=0) for i in order]
     Image.fromarray(np.concatenate(pairs, axis=1)).resize(
         (len(order) * 28 * 3, 56 * 3), Image.NEAREST
-    ).save(path.replace(".npz", "_nn.png"))
+    ).save(path.replace(".npz", f"_nn{tag}.png"))
 
 rows.sort(key=lambda r: r["epoch"])
 with open(out, "w", newline="") as f:
@@ -66,7 +76,7 @@ if len(rows) > 1:
     ax.plot(ep, [r["mem_ratio"] for r in rows], "k-o", label="all")
     for c in range(NUM_CLASSES):
         ax.plot(ep, [r[f"mem_c{c}"] for r in rows], lw=0.8, alpha=0.7, label=f"class {c}")
-    ax.set(xlabel="training epoch", ylabel=f"memorization ratio (d1/d2 < {args.threshold:.2f})", ylim=(0, 1))
+    ax.set(xlabel="training epoch", ylabel=f"memorization ratio{tag} (d1/d2 < {args.threshold:.2f})", ylim=(0, 1))
     ax.legend(fontsize=7)
     fig.tight_layout()
     fig.savefig(out.replace(".csv", ".png"), dpi=150)
