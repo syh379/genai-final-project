@@ -58,7 +58,7 @@ Study **memorization in class-conditional diffusion models** on DermaMNIST-C. Ou
 
 **Done for midway:** Working training + inference, at least one saved checkpoint (aim for checkpointing regularly if time permits so we can try to replicate the memorization curve downstream), example samples, and measured compute. A full memorization curve is a stretch goal.
 
-**Code (`diffusion/`):** `make_subset.py` → `configs/subset_2k_seed42.json` (subset IDs, committed), `train.py` (resumable, saves EMA checkpoints at `--ckpt_epochs`), `sample.py` (writes `samples_ep{N}.npz` with `images` uint8 `(N,28,28,3)` cropped back to 28×28 and `labels`), `plot_loss.py`. Memorization ratio: `memorization/ratio.py`. Colab driver: `diffusion/colab_baseline.ipynb`. Status, positive-control results and R2 run instructions: [docs/handoff_R2_colab.md](docs/handoff_R2_colab.md).
+**Code (`diffusion/`):** `make_subset.py` → `configs/subset_2k_seed42.json` (subset IDs, committed), `train.py` (resumable, saves EMA checkpoints at `--ckpt_epochs`), `sample.py` (writes `samples_ep{N}.npz` with `images` uint8 `(N,28,28,3)` cropped back to 28×28 and `labels`), `plot_loss.py`. Memorization ratio: `memorization/ratio.py`. Colab driver: `diffusion/colab_baseline.ipynb`. `run_r2.sh` runs R2 locally and is safe to rerun. Results and status: [docs/handoff_R2_colab.md](docs/handoff_R2_colab.md).
 
 ```bash
 python diffusion/train.py --subset configs/subset_2k_seed42.json --out runs/linear_2k --amp
@@ -85,7 +85,7 @@ Note: the Zenodo `dermamnist_corrected_28.npz` split is 8,215 / 573 / 1,227, not
 |---|---|---|
 | Real-only ResNet-18 result and published benchmark comparison | Nandini | TODO |
 | Oversampling / traditional augmentation controls (if completed) | Nandii | TODO |
-| Linear DDPM setup, loss, sample images, measured GPU time | Cady | TODO |
+| Linear DDPM setup, loss, sample images, measured GPU time | Cady | Done: 45% memorized at 4k epochs (`results/linear_2k/`) |
 | Memorization metric, sanity checks, initial result/nearest neighbors | Varun | TODO |
 | 8+ related papers, experiment hypotheses, skeleton tables/figures | Team | TODO |
 | Per-member human work, AI assistance/verification, compute costs and credit thought experiment | Team | TODO |
