@@ -63,6 +63,11 @@ p.add_argument("--epochs", type=int, default=100)
 p.add_argument("--bs", type=int, default=128)
 p.add_argument("--lr", type=float, default=1e-3)
 p.add_argument("--gamma", type=float, default=0.1)
+p.add_argument("--synth_images", help="C3/C4: .npy of generated images (N,28,28,3) uint8")
+p.add_argument("--synth_labels", help="C3/C4: .npy of their intended class labels")
+p.add_argument("--synth_drop_flag",
+               help="C4: .npy bool mask over the synthetic set; True rows are dropped "
+                    "and NOT replaced")
 p.add_argument("--target_per_class", type=int, default=0,
                help="C2: duplicate real images so each class has at least this many. "
                     "0 = off, which is C1.")
@@ -111,6 +116,28 @@ if args.target_per_class > 0:
 else:
     print(f"train class counts AFTER  {counts_before}  (n={len(ytr)})  [no oversampling]",
           flush=True)
+
+if args.synth_images:
+    si = np.load(args.synth_images)
+    sl = np.load(args.synth_labels)
+    assert len(si) == len(sl), "synthetic images and labels disagree in length"
+    kept = np.ones(len(si), dtype=bool)
+    if args.synth_drop_flag:
+        flag = np.load(args.synth_drop_flag)
+        assert len(flag) == len(si), "drop flag does not match the synthetic set"
+        kept = ~flag.astype(bool)
+        print(f"synthetic drop flag: {int(flag.sum())} of {len(si)} flagged and dropped, "
+              f"not replaced", flush=True)
+    si, sl = si[kept], sl[kept]
+    syn_counts = np.bincount(sl, minlength=NUM_CLASSES).tolist()
+    print(f"synthetic kept per class {syn_counts}  (n={len(sl)})", flush=True)
+    xs = torch.from_numpy(si).permute(0, 3, 1, 2).float() / 255
+    xs = ((xs - 0.5) / 0.5).to(device)
+    ys = torch.from_numpy(sl).long().to(device)
+    xtr = torch.cat([xtr, xs])
+    ytr = torch.cat([ytr, ys])
+    final = torch.bincount(ytr, minlength=NUM_CLASSES).tolist()
+    print(f"train class counts WITH SYNTH {final}  (n={len(ytr)})", flush=True)
 
 n = len(xtr)
 
@@ -203,6 +230,11 @@ res = {
     "train_seconds": train_seconds, "device": torch.cuda.get_device_name(device),
     "epochs": args.epochs, "bs": args.bs, "lr": args.lr, "milestones": milestones,
     "target_per_class": args.target_per_class, "n_train": int(n),
+    "synth_images": args.synth_images, "synth_drop_flag": args.synth_drop_flag,
+    "synth_kept_per_class": (np.bincount(np.load(args.synth_labels)[
+        ~np.load(args.synth_drop_flag).astype(bool)] if args.synth_drop_flag
+        else np.load(args.synth_labels), minlength=NUM_CLASSES).tolist()
+        if args.synth_images else None),
     "val": metrics(va_logits, yva.cpu().numpy()),
     "test": metrics(te_logits, yte.cpu().numpy()),
 }
