@@ -103,7 +103,7 @@ Per class at 4k (pixel): 50 / 42 / 46 / 40 / 57 / 41 / 39%.
 - I expected close to 0% here, given 30× more data than the control. It memorizes a lot instead, and every class is affected, not just the rare ones. Class 5 (nv, the biggest) starts last.
 - The top matches are pixel-for-pixel copies. Against the 2k subset, both metrics flag 0% of test/val images.
 - 700 samples per point, so about ±2 pp. One seed.
-- Compute: Apple M4 Pro (MPS), 14.2 h training (0.77 s/step average, slower on battery), 4.5 h sampling (about 2 s per image).
+- Compute: Apple M4 Pro (MPS), 14.2 h training (0.80 s/step average, slower on battery), 4.5 h sampling (about 2 s per image).
 
 ## Running on Colab
 
