@@ -101,14 +101,17 @@ for run in args.runs:
     if not files:
         print(f"{RUN}: no samples yet\n")
         continue
-    mem = {}
+    mem, memc = {}, {}
     mcsv = RUN / "memorization.csv"
     if mcsv.exists():
         mem = {int(r["epoch"]): r for r in csv.DictReader(open(mcsv))}
+    dcsv = RUN / "memorization_demean.csv"          # Cady's colour-invariant metric
+    if dcsv.exists():
+        memc = {int(r["epoch"]): r for r in csv.DictReader(open(dcsv))}
 
     rows = []
     print(f"=== {RUN.name} ===")
-    print(f"{'epoch':>6} {'mem_ratio':>10} {'c1_agree':>9}   per-class agreement")
+    print(f"{'epoch':>6} {'mem_px':>8} {'mem_col':>8} {'c1_agree':>9}")
     for f in files:
         s = np.load(f)
         ep = int(s["epoch"])
@@ -120,15 +123,18 @@ for run in args.runs:
         ov, per = agreement(pred, s["labels"])
         m = mem.get(ep, {})
         rows.append({"file": f.name, "epoch": ep, "n": len(pred),
-                     "mem_ratio": m.get("mem_ratio", ""), "c1_agreement": f"{ov:.6f}",
+                     "mem_ratio": m.get("mem_ratio", ""),
+                     "mem_ratio_color": memc.get(ep, {}).get("mem_ratio", ""),
+                     "c1_agreement": f"{ov:.6f}",
                      "copied_train_images": m.get("copied_train_images", ""),
                      "mean_d1": m.get("mean_d1", ""),
                      **{f"mem_c{c}": m.get(f"mem_c{c}", "") for c in range(NUM_CLASSES)},
+                     **{f"memcol_c{c}": memc.get(ep, {}).get(f"mem_c{c}", "")
+                        for c in range(NUM_CLASSES)},
                      **{f"agr_c{c}": f"{per[c]:.6f}" for c in range(NUM_CLASSES)}})
-        mr = m.get("mem_ratio", "")
-        mrs = f"{float(mr):.4f}" if mr else "   -  "
-        print(f"{ep:>6} {mrs:>10} {ov:>9.4f}   " +
-              "  ".join(f"{NAMES[c]} {per[c]:.2f}" for c in range(NUM_CLASSES)))
+        f2 = lambda v: f"{float(v):.4f}" if v else "    -   "
+        print(f"{ep:>6} {f2(m.get('mem_ratio','')):>8} "
+              f"{f2(memc.get(ep, {}).get('mem_ratio','')):>8} {ov:>9.4f}")
 
     out = RUN / "memorization_with_c1.csv"
     with open(out, "w", newline="") as fh:
