@@ -1,0 +1,57 @@
+{
+ "seed": 43,
+ "best_epoch": 8,
+ "best_val_auc": 0.9609288604533005,
+ "train_seconds": 156.1949119567871,
+ "device": "NVIDIA RTX A5000",
+ "epochs": 100,
+ "bs": 128,
+ "lr": 0.001,
+ "milestones": [
+  50,
+  75
+ ],
+ "target_per_class": 0,
+ "n_train": 8239,
+ "synth_images": "/data_new/vchandr2/genai-final-project-c1/runs/synth/linear/images.npy",
+ "synth_drop_flag": "/data_new/vchandr2/genai-final-project-c1/runs/synth/linear/flag_color.npy",
+ "synth_kept_per_class": [
+  15,
+  6,
+  0,
+  0,
+  0,
+  0,
+  3
+ ],
+ "val": {
+  "acc": 0.8568935427574171,
+  "auc": 0.9609288604533005,
+  "macro_f1": 0.47514901499100837,
+  "balanced_acc": 0.48471896055072744,
+  "recall_per_class": [
+   0.15789473684210525,
+   0.8181818181818182,
+   0.42,
+   0.0,
+   0.45454545454545453,
+   0.9709821428571429,
+   0.5714285714285714
+  ]
+ },
+ "test": {
+  "acc": 0.8402607986960066,
+  "auc": 0.9330101733062851,
+  "macro_f1": 0.5086408315707593,
+  "balanced_acc": 0.5087861381606728,
+  "recall_per_class": [
+   0.3142857142857143,
+   0.6818181818181818,
+   0.5238095238095238,
+   0.0,
+   0.32857142857142857,
+   0.9483122362869199,
+   0.7647058823529411
+  ]
+ }
+}
