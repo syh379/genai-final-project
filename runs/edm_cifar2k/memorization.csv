@@ -1,0 +1,12 @@
+file,epoch,n,mem_ratio,copied_train_images,mean_d1,mem_c0,mem_c1,mem_c2,mem_c3,mem_c4,mem_c5,mem_c6
+samples_ep101.npz,101,700,0.0,0,27.863956451416016,nan,nan,nan,nan,nan,nan,nan
+samples_ep250.npz,250,700,0.0,0,27.744319915771484,nan,nan,nan,nan,nan,nan,nan
+samples_ep501.npz,501,700,0.0,0,27.332563400268555,nan,nan,nan,nan,nan,nan,nan
+samples_ep751.npz,751,700,0.0,0,25.990596771240234,nan,nan,nan,nan,nan,nan,nan
+samples_ep1001.npz,1001,700,0.0,0,21.663583755493164,nan,nan,nan,nan,nan,nan,nan
+samples_ep1500.npz,1500,700,0.0,0,11.926957130432129,nan,nan,nan,nan,nan,nan,nan
+samples_ep2000.npz,2000,700,0.0014285714285714286,1,8.933328628540039,nan,nan,nan,nan,nan,nan,nan
+samples_ep2501.npz,2501,700,0.004285714285714286,3,7.96674108505249,nan,nan,nan,nan,nan,nan,nan
+samples_ep3001.npz,3001,700,0.008571428571428572,6,7.4433794021606445,nan,nan,nan,nan,nan,nan,nan
+samples_ep3500.npz,3500,700,0.022857142857142857,16,7.101259708404541,nan,nan,nan,nan,nan,nan,nan
+samples_ep4000.npz,4000,700,0.04,27,6.863598823547363,nan,nan,nan,nan,nan,nan,nan

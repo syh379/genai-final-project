@@ -1,0 +1,93 @@
+{
+  "dataset_kwargs": {
+    "class_name": "training.dataset.ImageFolderDataset",
+    "path": "/data_new/vchandr2/genai-final-project-edm/data/edm/cifar10_2k.zip",
+    "use_labels": false,
+    "xflip": false,
+    "cache": true,
+    "resolution": 32,
+    "max_size": 2000
+  },
+  "data_loader_kwargs": {
+    "pin_memory": true,
+    "num_workers": 1,
+    "prefetch_factor": 2
+  },
+  "network_kwargs": {
+    "model_type": "SongUNet",
+    "embedding_type": "positional",
+    "encoder_type": "standard",
+    "decoder_type": "standard",
+    "channel_mult_noise": 1,
+    "resample_filter": [
+      1,
+      1
+    ],
+    "attn_resolutions": [
+      16
+    ],
+    "model_channels": 128,
+    "channel_mult": [
+      2,
+      2,
+      2
+    ],
+    "num_blocks": 2,
+    "skip_connections": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "class_name": "training.networks.VPPrecond",
+    "dropout": 0.13,
+    "use_fp16": false
+  },
+  "loss_kwargs": {
+    "class_name": "training.loss.VPLoss"
+  },
+  "optimizer_kwargs": {
+    "class_name": "torch.optim.Adam",
+    "lr": 0.0002,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "weight_decay": 0.0
+  },
+  "total_kimg": 8000,
+  "ema_halflife_kimg": 20,
+  "lr_rampup_kimg": 400,
+  "ema_mode": "mode2",
+  "final_ema": 0.99929,
+  "data_ratio": 25.0,
+  "batch_size": 512,
+  "batch_gpu": 128,
+  "window_size": 0.0,
+  "loss_scaling": 1.0,
+  "cudnn_benchmark": true,
+  "kimg_per_tick": 2,
+  "snapshot_ticks": null,
+  "state_dump_ticks": 50,
+  "snapshot_nimg": [
+    200000,
+    500000,
+    1000000,
+    1500000,
+    2000000,
+    3000000,
+    4000000,
+    5000000,
+    6000000,
+    7000000,
+    8000000
+  ],
+  "seed": 42,
+  "run_dir": "/data_new/vchandr2/genai-final-project-edm/runs/edm_cifar2k"
+}

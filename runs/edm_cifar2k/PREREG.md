@@ -91,3 +91,61 @@ a setup error rather than a finding, and would need debugging before being repor
 This is a different dataset and architecture from our DermaMNIST runs — Gu's 2k CIFAR at
 4,000 epochs reaches ~14–15%, where our width-128 DDPM on 2k DermaMNIST reached 90.1%. Those
 numbers are not comparable, and nothing here should be read as contradicting either.
+
+---
+
+# RESULT (added 2026-11-20, after the run completed)
+
+Training finished clean: `exit=0`, 9 h 52 m, 4,000 epochs, all 11 snapshots sampled (700
+unconditional images each, 18-step Heun, seed 0) and scored under both metrics.
+
+| epoch | pixel | colour-inv | copied | Gu Fig 1(c) ≈ |
+|---|---|---|---|---|
+| 101 | 0.0000 | 0.0000 | 0 | ~0% |
+| 250 | 0.0000 | 0.0000 | 0 | ~0% |
+| 501 | 0.0000 | 0.0000 | 0 | ~0% |
+| 751 | 0.0000 | 0.0000 | 0 | ~0% |
+| 1001 | 0.0000 | 0.0000 | 0 | ~0% |
+| 1500 | 0.0000 | 0.0000 | 0 | ~0–1% |
+| 2000 | 0.0014 | 0.0014 | 1 | ~1% |
+| 2501 | 0.0043 | 0.0100 | 3 | ~4% |
+| 3001 | 0.0086 | 0.0200 | 6 | ~8% |
+| 3500 | 0.0229 | 0.0386 | 16 | ~11–12% |
+| **4000** | **0.0400** | **0.0614** | **27 / 2,000** | **~14–15%** |
+
+## Verdict: shape met, level not met
+
+**Shape — met.** Memorization is exactly zero through epoch 1,500, then rises monotonically
+and is clearly above zero by 4,000. The onset epoch and the curve's form match Gu's
+Figure 1(c) 2k curve.
+
+**Level — not met.** The pre-registered criterion was "within ~10 absolute points of Gu's
+approximate ~14–15%". We reached **4.0%**, a shortfall of **10–11 points** — on or just
+outside the stated boundary. Recorded as **not met** rather than rounded in our favour.
+
+## Causes: unresolved
+
+We do not know why the level is low, and this note does not claim to.
+
+Ruled out: conditioning. Gu's Figure 1 models are unconditional (the base model; conditional
+variants appear later in his paper), so our `--cond=0` setting matches his and cannot
+explain the gap.
+
+Still open, none tested:
+
+- **Sample count.** Gu evaluates 10,000 generated images per point; we evaluate 700. At
+  4.0% that is 27 flagged samples, binomial SE ≈ 0.7 points — too small to explain a
+  10-point gap on its own, but it makes our curve coarse.
+- **Read-off error.** Gu states no numeric values for the 2k curve anywhere in the text;
+  ~14–15% is eyeballed off the plot at ±2 points.
+- **Unidentified setup difference** between this repo's EDM configuration and the one behind
+  his Figure 1.
+
+Anyone citing this should state 4.0% as our measured value and Gu's ~14–15% as an
+approximate read-off, and should not present the pair as a successful reproduction.
+
+## Secondary observation
+
+The colour-invariant metric exceeds pixel by about 1.5x here (6.1% vs 4.0%). On our
+DermaMNIST width-128 runs the same metric roughly doubled or tripled the pixel figure, so
+CIFAR copies appear to be less colour-shifted than DermaMNIST ones.
