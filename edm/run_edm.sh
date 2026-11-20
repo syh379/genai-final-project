@@ -1,5 +1,5 @@
 #!/bin/bash
-# Gu et al.'s conditional DDPM++/VP setup on our 2k subset, matched to R2: batch 128, LR 1e-4, seed 42, 4000 epochs.
+# Gu et al.'s conditional DDPM++/VP setup (batch 512, LR 2e-4) on our 2k subset, seed 42, 4000 epochs.
 # Safe to rerun: resumes from training-state.pt (saved every 50 epochs) and skips snapshots already sampled.
 set -eo pipefail
 cd "$(dirname "$0")/.."
@@ -17,7 +17,7 @@ RESUME=""
 (cd edm && torchrun --standalone --nproc_per_node=1 train.py --outdir=$R --nosubdir --data=$DATA \
     --cond=1 --arch=ddpmpp --precond=vp --num-blocks=2 --num-channels=128 \
     --augment=0 --window-size=0 --fp16=False \
-    --batch=128 --lr=1e-4 --seed=42 --duration=200 \
+    --batch=512 --batch-gpu=128 --lr=2e-4 --seed=42 --duration=200 \
     --snap-epochs=$EPOCHS --tick=2 --dump=50 $RESUME) 2>&1 | tee -a $R/train.out
 
 for f in $R/network-snapshot-*.pkl; do
