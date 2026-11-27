@@ -1,0 +1,42 @@
+{
+ "ckpt": "/data_new/vchandr2/genai-final-project-gap/runs/r2_width128_gap/ckpt_ep4000.pt",
+ "epoch": 4000,
+ "base": 128,
+ "schedule": "linear",
+ "steps": 1000,
+ "seed": 0,
+ "bs": 350,
+ "seconds": 2803.225749731064,
+ "counts": [
+  727,
+  552,
+  56,
+  898,
+  0,
+  0,
+  882
+ ],
+ "n": 3115,
+ "flagged_pixel": 217,
+ "flagged_pixel_per_class": [
+  51,
+  25,
+  3,
+  63,
+  0,
+  0,
+  75
+ ],
+ "ratio_pixel": 0.0696629213483146,
+ "flagged_color": 827,
+ "flagged_color_per_class": [
+  183,
+  106,
+  12,
+  249,
+  0,
+  0,
+  277
+ ],
+ "ratio_color": 0.26548956661316214
+}
