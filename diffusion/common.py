@@ -7,7 +7,7 @@ from diffusers import DDPMScheduler, UNet2DModel
 from PIL import Image
 
 NUM_CLASSES = 7
-SCHEDULES = {"linear": "linear", "cosine": "squaredcos_cap_v2"}
+SCHEDULES = {"linear": "linear", "cosine": "squaredcos_cap_v2", "sigmoid": "sigmoid"}
 
 
 def get_device():
