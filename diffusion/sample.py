@@ -13,6 +13,7 @@ p.add_argument("--n_per_class", type=int, default=100)
 p.add_argument("--bs", type=int, default=350)
 p.add_argument("--steps", type=int, default=1000)
 p.add_argument("--seed", type=int, default=0)
+p.add_argument("--gamma", type=float, default=1.0)
 args = p.parse_args()
 
 device = get_device()
@@ -20,7 +21,7 @@ ckpt = torch.load(args.ckpt, map_location=device)
 cfg = ckpt["config"]
 model = make_model(cfg["base"]).to(device).eval()
 model.load_state_dict(ckpt["model"])
-sched = make_scheduler(cfg["schedule"])
+sched = make_scheduler(cfg["schedule"], gamma=args.gamma)
 sched.set_timesteps(args.steps)
 
 labels = np.repeat(np.arange(NUM_CLASSES), args.n_per_class)
@@ -39,7 +40,9 @@ seconds = time.time() - t0
 images = np.concatenate(out)
 
 path = args.out or args.ckpt.replace("ckpt_", "samples_").replace(".pt", ".npz")
+if args.gamma != 1:
+    path = path.replace(".npz", f"_g{args.gamma}.npz")
 np.savez(path, images=images, labels=labels, epoch=ckpt["epoch"], step=ckpt["step"],
-         inference_steps=args.steps, seed=args.seed, seconds=seconds, device=device_name(device))
+         inference_steps=args.steps, seed=args.seed, gamma=args.gamma, seconds=seconds, device=device_name(device))
 save_grid(images, labels, path.replace(".npz", ".png"))
 print(f"{len(images)} samples at epoch {ckpt['epoch']} in {seconds:.1f}s -> {path}")

@@ -8,13 +8,13 @@ import torch
 import torch.nn.functional as F
 from diffusers.training_utils import EMAModel
 
-from common import device_name, get_device, load_subset, make_model, make_scheduler, to_tensor
+from common import SCHEDULES, device_name, get_device, load_subset, make_model, make_scheduler, to_tensor
 
 p = argparse.ArgumentParser()
 p.add_argument("--npz", default="data/dermamnist_corrected_28.npz")
 p.add_argument("--subset", required=True)
 p.add_argument("--out", required=True)
-p.add_argument("--schedule", default="linear", choices=["linear", "cosine", "sigmoid"])
+p.add_argument("--schedule", default="linear", choices=list(SCHEDULES))
 p.add_argument("--skip", help="lo,hi: skip these timesteps in training")
 p.add_argument("--base", type=int, default=64)
 p.add_argument("--bs", type=int, default=128)
