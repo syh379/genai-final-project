@@ -80,3 +80,60 @@ Large γ degrades sample quality, and a low memorization ratio from a model prod
 is not evidence about the mechanism. The grids must be inspected before any claim — I am
 not judging them myself. γ is banded, so this is **not** a test of global sampling
 temperature.
+
+---
+
+# RESULT: γ sweep (added 2026-11-29)
+
+Sampling only, on the linear width-128 epoch-4,000 checkpoint. 700 images per γ
+(100 per class), 1,000-step reverse process, seed 0 throughout.
+
+| γ | pixel | colour-invariant |
+|---|---|---|
+| 0.8 | 0.9157 | 0.9914 |
+| **1.0 (control)** | **0.9014** | **0.9843** |
+| 1.2 | 0.8814 | 0.9857 |
+| 1.5 | 0.7329 | 0.8929 |
+| **2.0** | **0.0529** | **0.0571** |
+
+## Control validates exactly
+
+γ = 1.0 reproduced the existing epoch-4,000 figures to the digit (0.9014 / 0.9843), and the
+generated images are **bit-identical** to `runs/r2_width128/samples_ep4000.npz`. So
+`ScaledVarianceDDPMScheduler` at γ = 1 is provably the same sampler as plain
+`DDPMScheduler`, and the sweep rests on a valid baseline.
+
+## Verdict: direction right, shape wrong
+
+The criterion was "a monotone decrease in colour-invariant memorization across
+γ = 1.0 → 1.2 → 1.5 → 2.0, and γ = 0.8 at or above the γ = 1.0 control."
+
+- γ = 0.8 above the control (0.9914 vs 0.9843): **holds**, as predicted.
+- Monotone decrease 1.0 → 2.0: **fails on the detail.** Colour-invariant goes
+  0.9843 → 0.9857 → 0.8929 → 0.0571. The 1.2 point is marginally *above* 1.0, not below.
+
+More importantly the predicted shape was wrong. I forecast a gradual decline reaching
+0.60–0.85 colour-invariant at γ = 2.0. What happened is **nearly flat to γ = 1.5, then a
+cliff**: both metrics collapse together from ~0.89/0.73 to ~0.057/0.053.
+
+## The collapse is not yet evidence of anything
+
+Pixel and colour-invariant falling to the same ~5% simultaneously is the signature of
+samples that no longer resemble the training distribution at all, rather than of copying
+being selectively avoided. Every other arm in this project separates the two metrics --
+sigmoid 0.64 vs 0.97, gap 0.04 vs 0.17 -- because colour-invariant catches copies that
+pixel L2 misses. Here they agree, which is what you would expect if the nearest-neighbour
+distances have simply become uninformative.
+
+**This must not be reported as "γ = 2.0 prevents memorization" without looking at the
+grids.** They are at `runs/gamma_sweep/g2.0_g2.0.png` (and `g0.8_g0.8.png`, `g1.0.png`,
+`g1.2_g1.2.png`, `g1.5_g1.5.png`). I am not judging sample quality; Varun is reviewing them.
+
+The honest summary pending that review: **banded γ has almost no effect on memorization up
+to 1.5, and at 2.0 something discontinuous happens that the metric alone cannot
+characterise.**
+
+## Note on scope
+
+γ is **banded**, applied only where σ ∈ (0.34, 1.595] -- the same window as the gap run --
+not globally. This is therefore not a test of overall sampling temperature.
