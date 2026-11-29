@@ -1,0 +1,22 @@
+{
+ "npz": "data/dermamnist_corrected_28.npz",
+ "subset": "configs/subset_2k_seed42.json",
+ "out": "runs/r2_width128_sigmoid",
+ "schedule": "sigmoid",
+ "skip": null,
+ "base": 128,
+ "bs": 128,
+ "lr": 0.0001,
+ "warmup": 500,
+ "ema": 0.9999,
+ "epochs": 4000,
+ "ckpt_epochs": "100,250,500,750,1000,1500,2000,2500,3000,3500,4000",
+ "save_every": 50,
+ "max_steps": null,
+ "amp": false,
+ "seed": 42,
+ "device": "NVIDIA RTX A5000",
+ "n_train": 2000,
+ "steps_per_epoch": 16,
+ "params": 35749891
+}
