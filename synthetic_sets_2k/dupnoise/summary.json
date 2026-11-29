@@ -1,0 +1,16 @@
+{
+ "what": "C2-style duplicates of the 2k subset (same picks as --target_per_class 250) plus Gaussian pixel noise, std chosen so the mean distance to the nearest training image matches gamma2.0's",
+ "noise_std_0_255": 11.85,
+ "mean_d1": 2.2473,
+ "gamma2.0_mean_d1": 2.2473,
+ "seed": 0,
+ "counts": [
+  184,
+  141,
+  20,
+  225,
+  0,
+  0,
+  221
+ ]
+}

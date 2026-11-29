@@ -13,7 +13,7 @@ import numpy as np  # noqa: E402
 sys.path.insert(0, "diffusion")
 from common import make_scheduler  # noqa: E402
 
-BLUE, ORANGE, AQUA, MAGENTA, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#d14b8f", "#8c8c8c"
+BLUE, ORANGE, AQUA, MAGENTA, VIOLET, GREY = "#2a78d6", "#eb6834", "#1baf7a", "#d14b8f", "#6250d6", "#8c8c8c"
 OUT = "results/figures"
 SEEDS = [42, 43, 44, 45, 46]
 
@@ -34,32 +34,39 @@ def copies(s):
 
 
 def utility():
-    arms = [  # label, runs, % colour-invariant copies in the added set, colour, filled, x dodge
-        ("+ gap samples, copies dropped", runs("runs/m4_2k/gap_seed{}"), 0.0, AQUA, False, 0),
-        ("+ gap samples", runs("runs/m3_2k/gap_seed{}"), copies("gap"), AQUA, True, 0),
-        ("+ sigmoid samples", runs("runs/m3_2k/sigmoid_seed{}"), copies("sigmoid"), MAGENTA, True, -1.5),
-        ("+ linear samples", runs("runs/m3_2k/linear_seed{}"), copies("linear"), BLUE, True, 0),
-        ("+ cosine samples", runs("runs/m3_2k/cosine_seed{}"), copies("cosine"), ORANGE, True, 1.5),
+    arms = [  # label, set, colour, marker, filled, x dodge
+        ("+ gap samples, copies dropped", "gap", AQUA, "o", False, 0),
+        ("+ gap samples", "gap", AQUA, "o", True, 0),
+        ("+ linear samples, γ 2.0", "gamma2.0", BLUE, "D", True, 0),
+        ("+ linear samples, γ 1.5", "gamma1.5", BLUE, "s", True, 0),
+        ("+ compress0.5 samples", "compress05", VIOLET, "^", True, -1.5),
+        ("+ sigmoid samples", "sigmoid", MAGENTA, "o", True, -1),
+        ("+ linear samples", "linear", BLUE, "o", True, 1.3),
+        ("+ cosine samples", "cosine", ORANGE, "o", True, 4),
     ]
-    real, dup = runs("runs/m1_2k/seed{}"), runs("runs/m2_2k_dup/seed{}")
+    real, dup, noisy = runs("runs/m1_2k/seed{}"), runs("runs/m2_2k_dup/seed{}"), runs("runs/m3_2k/dupnoise_seed{}")
 
-    fig, axes = plt.subplots(1, 2, figsize=(9, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.8), sharey=True)
     for ax, (key, title) in zip(axes, [("balanced_acc", "balanced accuracy"), ("macro_f1", "macro-F1")]):
         d = np.array([r[key] for r in dup])
         ax.axhspan(d.mean() - d.std(ddof=1), d.mean() + d.std(ddof=1), color=GREY, alpha=0.15, lw=0)
         ax.axhline(d.mean(), color=GREY, lw=1.2, label="+ duplicated real images (± sd)")
+        ax.axhline(np.mean([r[key] for r in noisy]), color=GREY, lw=1.2, ls=":",
+                   label="+ duplicated real images with noise (matched to γ 2.0's distance)")
         ax.axhline(np.mean([r[key] for r in real]), color=GREY, lw=1.2, ls="--", label="2k real only")
-        for label, rs, x, c, filled, dx in arms:
-            v = np.array([r[key] for r in rs])
+        for label, name, c, m, filled, dx in arms:
+            dropped = "dropped" in label
+            v = np.array([r[key] for r in runs("runs/m4_2k/gap_seed{}" if dropped else f"runs/m3_2k/{name}_seed{{}}")])
+            x = 0.0 if dropped else copies(name)
             ax.scatter(np.full(len(v), x + dx), v, s=10, color=c, alpha=0.35, lw=0, zorder=2)
-            ax.errorbar(x + dx, v.mean(), yerr=v.std(ddof=1), fmt="o", ms=8, color=c, capsize=3,
+            ax.errorbar(x + dx, v.mean(), yerr=v.std(ddof=1), fmt=m, ms=7, color=c, capsize=3,
                         mfc=c if filled else "white", mew=2, zorder=3, label=label)
-        ax.set(title=title, xlabel="added images that are near-copies (colour-invariant, %)", xlim=(-8, 108))
+        ax.set(title=title, xlabel="added images that are near-copies (colour-invariant, %)", xlim=(-8, 110))
     axes[0].set_ylabel("test score (5 seeds, mean ± sd)")
     h, lab = axes[0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="lower center", ncol=4, fontsize=8)
-    fig.suptitle("Classifier trained on the DDPM's own 2k images: fewer copies, more useful samples")
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.legend(h, lab, loc="lower center", ncol=3, fontsize=8)
+    fig.suptitle("Classifier trained on the DDPM's own 2k images: gap helps, fewer copies alone (γ 2.0) doesn't")
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
     fig.savefig(f"{OUT}/matched_2k_utility_vs_memorization.png", dpi=200)
 
 
