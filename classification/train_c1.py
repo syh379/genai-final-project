@@ -71,6 +71,7 @@ p.add_argument("--synth_drop_flag",
 p.add_argument("--target_per_class", type=int, default=0,
                help="C2: duplicate real images so each class has at least this many. "
                     "0 = off, which is C1.")
+p.add_argument("--subset", help="json with 'indices' into the train split; train on those only")
 args = p.parse_args()
 
 os.makedirs(args.out, exist_ok=True)
@@ -78,7 +79,8 @@ random.seed(args.seed)
 np.random.seed(args.seed)
 torch.manual_seed(args.seed)
 torch.cuda.manual_seed_all(args.seed)
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cuda" if torch.cuda.is_available()
+                      else "mps" if torch.backends.mps.is_available() else "cpu")
 
 
 def load(split, d):
@@ -90,6 +92,9 @@ def load(split, d):
 
 d = np.load(args.npz)
 xtr, ytr = load("train", d)
+if args.subset:
+    keep = torch.tensor(json.load(open(args.subset))["indices"], device=device)
+    xtr, ytr = xtr[keep], ytr[keep]
 xva, yva = load("val", d)
 xte, yte = load("test", d)
 print(f"train {tuple(xtr.shape)} val {tuple(xva.shape)} test {tuple(xte.shape)}", flush=True)
@@ -227,7 +232,7 @@ def metrics(logits, y):
 
 res = {
     "seed": args.seed, "best_epoch": best_epoch, "best_val_auc": best_auc,
-    "train_seconds": train_seconds, "device": torch.cuda.get_device_name(device),
+    "train_seconds": train_seconds, "device": torch.cuda.get_device_name(device) if device.type == "cuda" else device.type,
     "epochs": args.epochs, "bs": args.bs, "lr": args.lr, "milestones": milestones,
     "target_per_class": args.target_per_class, "n_train": int(n),
     "synth_images": args.synth_images, "synth_drop_flag": args.synth_drop_flag,

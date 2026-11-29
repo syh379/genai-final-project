@@ -1,0 +1,42 @@
+{
+ "ckpt": "runs/r2_width128_sigmoid/ckpt_ep4000.pt",
+ "epoch": 4000,
+ "base": 128,
+ "schedule": "sigmoid",
+ "steps": 1000,
+ "seed": 0,
+ "bs": 128,
+ "seconds": 3531.7759749889374,
+ "counts": [
+  184,
+  141,
+  20,
+  225,
+  0,
+  0,
+  221
+ ],
+ "n": 791,
+ "flagged_pixel": 490,
+ "flagged_pixel_per_class": [
+  131,
+  103,
+  13,
+  119,
+  0,
+  0,
+  124
+ ],
+ "ratio_pixel": 0.6194690265486725,
+ "flagged_color": 775,
+ "flagged_color_per_class": [
+  182,
+  140,
+  19,
+  220,
+  0,
+  0,
+  214
+ ],
+ "ratio_color": 0.9797724399494311
+}
