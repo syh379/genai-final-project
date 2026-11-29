@@ -1,0 +1,42 @@
+{
+ "ckpt": "/data_new/vchandr2/genai-final-project-sigmoid/runs/r2_width128_sigmoid/ckpt_ep4000.pt",
+ "epoch": 4000,
+ "base": 128,
+ "schedule": "sigmoid",
+ "steps": 1000,
+ "seed": 0,
+ "bs": 350,
+ "seconds": 2797.522800207138,
+ "counts": [
+  727,
+  552,
+  56,
+  898,
+  0,
+  0,
+  882
+ ],
+ "n": 3115,
+ "flagged_pixel": 1872,
+ "flagged_pixel_per_class": [
+  514,
+  377,
+  33,
+  467,
+  0,
+  0,
+  481
+ ],
+ "ratio_pixel": 0.6009630818619582,
+ "flagged_color": 3054,
+ "flagged_color_per_class": [
+  716,
+  546,
+  55,
+  878,
+  0,
+  0,
+  859
+ ],
+ "ratio_color": 0.9804173354735153
+}

@@ -137,3 +137,62 @@ characterise.**
 
 γ is **banded**, applied only where σ ∈ (0.34, 1.595] -- the same window as the gap run --
 not globally. This is therefore not a test of overall sampling temperature.
+
+---
+
+# RESULT: compress0.5 (added 2026-11-29)
+
+Training `exit=0`, 6 h 34 m 44 s, 4,000/4,000 epochs, 11 checkpoints sampled (700 each,
+1,000 steps, seed 0) and scored under both metrics.
+
+| epoch | pixel | colour-invariant |
+|---|---|---|
+| 750 | 0.0000 | 0.0014 |
+| 1000 | 0.0057 | 0.0200 |
+| 1500 | 0.0657 | 0.1786 |
+| 2000 | 0.1714 | 0.4471 |
+| 2500 | 0.3271 | 0.6971 |
+| 3000 | 0.4329 | 0.8157 |
+| 3500 | 0.5200 | 0.8800 |
+| **4000** | **0.6114** | **0.9314** |
+
+## Verdict: criterion MET, and both point estimates were right
+
+The criterion was "colour-invariant at epoch 4,000 strictly between the gap run's 0.1671 and
+linear's 0.9843". Result **0.9314** -- inside, and nearer linear, as predicted.
+
+The point estimates also held: predicted pixel 0.55-0.80 (actual **0.6114**) and
+colour-invariant 0.90-0.97 (actual **0.9314**).
+
+## What it says
+
+Halving the time spent in the danger band **delays** memorization substantially but does not
+prevent it. compress0.5 trails linear at every checkpoint -- at epoch 2,000 it is 0.447
+colour-invariant against linear's 0.863 -- and then closes most of the gap by 4,000
+(0.9314 vs 0.9843). The curve is still climbing at the end.
+
+That is the same qualitative behaviour as the gap run, but far weaker: gap ends at 0.1671,
+compress0.5 at 0.9314. The difference between them is the difference between *removing* the
+band from training and merely *spending less time* in it. Every noise level is still trained
+on here, and that appears to be what matters.
+
+## Five-way ordering at epoch 4,000
+
+| | pixel | colour-invariant |
+|---|---|---|
+| cosine | 0.9643 | 0.9971 |
+| linear | 0.9014 | 0.9843 |
+| sigmoid | 0.6371 | 0.9729 |
+| compress0.5 | 0.6114 | 0.9314 |
+| **gap (skip t=100-350)** | **0.0400** | **0.1671** |
+
+Note how misleading pixel L2 is across this set: sigmoid and compress0.5 look nearly
+identical on pixel (0.637 vs 0.611) but differ by 4 points on colour-invariant (0.973 vs
+0.931), and all four non-gap arms sit between 0.93 and 1.00 once colour shift is accounted
+for. **Deleting the band remains the only intervention that changes the outcome.**
+
+## Verification
+
+700 samples at epoch 4,000, **zero blank** (per-image std 12.4-36.3), sample grid and
+closest-match figure both non-blank, saved `.npy` distances reproduce the reported
+428/700 = 0.6114 exactly, median d1/d2 = 0.281.
