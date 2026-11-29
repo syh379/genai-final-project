@@ -98,7 +98,23 @@ assert len(counts) == NUM_CLASSES
 OUT = Path(args.out)
 OUT.mkdir(parents=True, exist_ok=True)
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+def _pick_device():
+    """CUDA, else Apple MPS, else CPU.
+
+    MPS matters because this script is handed to teammates on Macs. Note that MPS and CUDA
+    do not agree bit-for-bit, and the differences compound over 1,000 denoising steps, so a
+    set generated on MPS will NOT match the CUDA sets in synthetic_sets/. Use it for its own
+    downstream runs, not for comparison against ours.
+    """
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+device = _pick_device()
+print(f"[gen_synth] device: {device}", flush=True)
 ckpt = torch.load(args.ckpt, map_location=device)
 cfg = ckpt["config"]
 model = make_model(cfg["base"]).to(device).eval()
