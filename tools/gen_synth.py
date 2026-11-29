@@ -68,6 +68,9 @@ p.add_argument("--npz", default=str(REPO / "data/dermamnist_corrected_28.npz"))
 p.add_argument("--bs", type=int, default=350)
 p.add_argument("--steps", type=int, default=1000)
 p.add_argument("--seed", type=int, default=0)
+p.add_argument("--gamma", type=float, default=1.0,
+               help="scale the sampling noise std inside the sigma band (0.34, 1.595]; "
+                    "1.0 is the ordinary sampler")
 p.add_argument("--verify", help="run dir with memorization[_demean].csv to check metric code")
 args = p.parse_args()
 
@@ -119,7 +122,7 @@ ckpt = torch.load(args.ckpt, map_location=device)
 cfg = ckpt["config"]
 model = make_model(cfg["base"]).to(device).eval()
 model.load_state_dict(ckpt["model"])
-sched = make_scheduler(cfg["schedule"])
+sched = make_scheduler(cfg["schedule"], gamma=args.gamma)
 sched.set_timesteps(args.steps)
 print(f"ckpt {args.ckpt}\n  epoch {ckpt['epoch']} base {cfg['base']} schedule {cfg['schedule']}")
 print(f"  counts {dict(zip(NAMES, counts))}  total {sum(counts)}", flush=True)
@@ -146,7 +149,7 @@ np.save(OUT / "labels.npy", labels)
 print(f"saved images.npy {images.shape} and labels.npy in {seconds:.0f}s", flush=True)
 
 # ---- flag with both metrics -----------------------------------------------------------
-summary = {"ckpt": args.ckpt, "epoch": int(ckpt["epoch"]), "base": cfg["base"],
+summary = {"ckpt": args.ckpt, "gamma": args.gamma, "epoch": int(ckpt["epoch"]), "base": cfg["base"],
            "schedule": cfg["schedule"], "steps": args.steps, "seed": args.seed,
            "bs": args.bs, "seconds": seconds, "counts": counts, "n": len(images)}
 for demean, tag in ((False, "pixel"), (True, "color")):
