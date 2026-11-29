@@ -42,7 +42,14 @@ Paired by seed against M2 (duplication):
 
 Points near 100% are nudged ±1.5 on x so they don't overlap.
 
-![alpha-bar](figures/matched_2k_schedules_alphabar.png)
+![noise band per schedule](figures/matched_2k_schedules_noise_band.png)
+
+The band is defined in noise level, σ = √((1−ᾱ)/ᾱ) ∈ (0.34, 1.595], which is the horizontal
+stripe ᾱ ∈ [0.282, 0.896) for every schedule. Each schedule crosses it at different timesteps:
+linear t 100–350 (251 steps), cosine t 202–639 (438), sigmoid t 257–505 (249). Gap uses the
+linear schedule and samples through the band, but never trains on it. Time spent in the band
+doesn't separate the three schedules that memorize (cosine spends 1.7× as many steps there as
+sigmoid, and both end up 97–100% copies); training on the band at all is what separates gap.
 
 ## Files
 

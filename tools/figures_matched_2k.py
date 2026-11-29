@@ -64,24 +64,43 @@ def utility():
 
 
 def schedules():
+    lo, hi = 0.34, 1.595  # the noise band, sigma = sqrt((1 - abar) / abar)
+    ab_hi, ab_lo = 1 / (1 + lo ** 2), 1 / (1 + hi ** 2)
     t = np.arange(1000)
     ab = {s: make_scheduler(s).alphas_cumprod.numpy() for s in ["linear", "cosine", "sigmoid"]}
-    fig, ax = plt.subplots(figsize=(6.2, 3.6))
-    ax.axvspan(100, 350, color=AQUA, alpha=0.15, lw=0)
-    ax.annotate("gap: linear schedule,\nnever trained on\nt = 100–350", (225, 0.04), ha="center", va="bottom",
-                fontsize=8, color="#126b4b")
-    for seg in (slice(0, 100), slice(351, 1000)):
-        ax.plot(t[seg], ab["linear"][seg], color=AQUA, lw=7, alpha=0.4, solid_capstyle="butt",
-                label="gap (steps it trains on)" if seg.start == 0 else None)
+    band = {s: np.flatnonzero((a > ab_lo) & (a < ab_hi)) for s, a in ab.items()}
+
+    fig, (ax, lanes) = plt.subplots(2, 1, figsize=(7, 5.4), sharex=True,
+                                    gridspec_kw={"height_ratios": [2.3, 1]})
+    ax.axhspan(ab_lo, ab_hi, color=GREY, alpha=0.15, lw=0)
+    ax.annotate(f"noise band  σ ∈ ({lo}, {hi}]", (995, (ab_lo + ab_hi) / 2), ha="right", va="center",
+                fontsize=8, color="#555")
     for s, c in [("linear", BLUE), ("cosine", ORANGE), ("sigmoid", MAGENTA)]:
-        ax.plot(t, ab[s], color=c, label=s)
-    ax.set(xlabel="timestep t", ylabel=r"cumulative $\bar\alpha_t$", xlim=(0, 999), ylim=(0, 1.02),
-           title=r"$\bar\alpha_t$ for the four width-128 runs")
-    ax.legend(loc="upper right", bbox_to_anchor=(1, 0.78))
+        ax.plot(t, ab[s], color=c, lw=1.2, alpha=0.6)
+        b = band[s]
+        ax.plot(t[b], ab[s][b], color=c, lw=3.5, solid_capstyle="butt", label=s)
+    ax.set(ylabel=r"cumulative $\bar\alpha_t$", ylim=(0, 1.02),
+           title="Where each schedule spends its timesteps inside the noise band")
+    ax.legend(loc="lower left")
+
+    rows = [("linear", BLUE, band["linear"], "251 steps"),
+            ("cosine", ORANGE, band["cosine"], "438 steps"),
+            ("sigmoid", MAGENTA, band["sigmoid"], "249 steps"),
+            ("gap", AQUA, band["linear"], "251 steps sampled, 0 trained")]
+    for i, (s, c, b, note) in enumerate(rows):
+        y = len(rows) - 1 - i
+        gap = s == "gap"
+        lanes.barh(y, b[-1] - b[0] + 1, left=b[0], height=0.6, color="white" if gap else c,
+                   edgecolor=c, hatch="////" if gap else None, lw=1.5)
+        lanes.annotate(f"t {b[0]}–{b[-1]}: {note}", (b[-1] + 12, y), va="center", fontsize=8, color="#222")
+    lanes.set(yticks=range(len(rows)), yticklabels=[r[0] for r in rows][::-1], ylim=(-0.6, len(rows) - 0.4),
+              xlabel="timestep t", xlim=(0, 999))
+    lanes.grid(axis="y", visible=False)
+    lanes.set_axisbelow(True)
     fig.tight_layout()
-    fig.savefig(f"{OUT}/matched_2k_schedules_alphabar.png", dpi=200)
+    fig.savefig(f"{OUT}/matched_2k_schedules_noise_band.png", dpi=200)
 
 
 utility()
 schedules()
-print(f"wrote {OUT}/matched_2k_utility_vs_memorization.png and {OUT}/matched_2k_schedules_alphabar.png")
+print(f"wrote {OUT}/matched_2k_utility_vs_memorization.png and {OUT}/matched_2k_schedules_noise_band.png")
