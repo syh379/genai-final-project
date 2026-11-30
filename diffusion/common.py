@@ -11,7 +11,8 @@ from diffusers.utils.torch_utils import randn_tensor
 from PIL import Image
 
 NUM_CLASSES = 7
-SCHEDULES = {"linear": "linear", "cosine": "squaredcos_cap_v2", "sigmoid": "sigmoid", "compress0.5": ((0.34, 1.595, "sharp", 0.5))}
+SCHEDULES = {"linear": "linear", "cosine": "squaredcos_cap_v2", "sigmoid": "sigmoid", "compress0.5": ((0.34, 1.595, "sharp", 0.5)),
+             "compress0.25": (0.34, 1.595, "sharp", 0.25), "compress0.5_dz": (0.59, 1.90, "sharp", 0.5), "compress0.25_dz": (0.59, 1.90, "sharp", 0.25)}
 
 
 def custom_beta(noise_start, noise_end, spike_type, scale):
@@ -288,7 +289,7 @@ def make_model(base=64):
 
 def make_scheduler(schedule, gamma=None):
     gamma = 1.0 if gamma is None else gamma
-    if schedule == "compress0.5":
+    if schedule.startswith("compress"):
         noise_start, noise_end, spike_type, scale = SCHEDULES[schedule]
         return ScaledVarianceDDPMScheduler(num_train_timesteps=1000, gamma_scale=gamma, trained_betas=custom_beta(noise_start, noise_end, spike_type, scale).numpy())
     return ScaledVarianceDDPMScheduler(num_train_timesteps=1000, gamma_scale=gamma, beta_schedule=SCHEDULES[schedule])
