@@ -12,7 +12,8 @@ from PIL import Image
 
 NUM_CLASSES = 7
 SCHEDULES = {"linear": "linear", "cosine": "squaredcos_cap_v2", "sigmoid": "sigmoid", "compress0.5": ((0.34, 1.595, "sharp", 0.5)),
-             "compress0.25": (0.34, 1.595, "sharp", 0.25), "compress0.5_dz": (0.59, 1.90, "sharp", 0.5), "compress0.25_dz": (0.59, 1.90, "sharp", 0.25)}
+             "compress0.25": (0.34, 1.595, "sharp", 0.25), "compress0.5_dz": (0.59, 1.90, "sharp", 0.5), "compress0.25_dz": (0.59, 1.90, "sharp", 0.25),
+             "compress0.1": (0.34, 1.595, "sharp", 0.1), "compress0.1_dz": (0.59, 1.90, "sharp", 0.1)}
 
 
 def custom_beta(noise_start, noise_end, spike_type, scale):
