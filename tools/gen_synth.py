@@ -68,6 +68,9 @@ p.add_argument("--npz", default=str(REPO / "data/dermamnist_corrected_28.npz"))
 p.add_argument("--bs", type=int, default=350)
 p.add_argument("--steps", type=int, default=1000)
 p.add_argument("--seed", type=int, default=0)
+p.add_argument("--gamma", type=float, default=1.0,
+               help="scale the sampling noise std inside the sigma band (0.34, 1.595]; "
+                    "1.0 is the ordinary sampler")
 p.add_argument("--verify", help="run dir with memorization[_demean].csv to check metric code")
 args = p.parse_args()
 
@@ -98,12 +101,28 @@ assert len(counts) == NUM_CLASSES
 OUT = Path(args.out)
 OUT.mkdir(parents=True, exist_ok=True)
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+def _pick_device():
+    """CUDA, else Apple MPS, else CPU.
+
+    MPS matters because this script is handed to teammates on Macs. Note that MPS and CUDA
+    do not agree bit-for-bit, and the differences compound over 1,000 denoising steps, so a
+    set generated on MPS will NOT match the CUDA sets in synthetic_sets/. Use it for its own
+    downstream runs, not for comparison against ours.
+    """
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+device = _pick_device()
+print(f"[gen_synth] device: {device}", flush=True)
 ckpt = torch.load(args.ckpt, map_location=device)
 cfg = ckpt["config"]
 model = make_model(cfg["base"]).to(device).eval()
 model.load_state_dict(ckpt["model"])
-sched = make_scheduler(cfg["schedule"])
+sched = make_scheduler(cfg["schedule"], gamma=args.gamma)
 sched.set_timesteps(args.steps)
 print(f"ckpt {args.ckpt}\n  epoch {ckpt['epoch']} base {cfg['base']} schedule {cfg['schedule']}")
 print(f"  counts {dict(zip(NAMES, counts))}  total {sum(counts)}", flush=True)
@@ -130,7 +149,7 @@ np.save(OUT / "labels.npy", labels)
 print(f"saved images.npy {images.shape} and labels.npy in {seconds:.0f}s", flush=True)
 
 # ---- flag with both metrics -----------------------------------------------------------
-summary = {"ckpt": args.ckpt, "epoch": int(ckpt["epoch"]), "base": cfg["base"],
+summary = {"ckpt": args.ckpt, "gamma": args.gamma, "epoch": int(ckpt["epoch"]), "base": cfg["base"],
            "schedule": cfg["schedule"], "steps": args.steps, "seed": args.seed,
            "bs": args.bs, "seconds": seconds, "counts": counts, "n": len(images)}
 for demean, tag in ((False, "pixel"), (True, "color")):
