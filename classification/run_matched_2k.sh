@@ -19,7 +19,8 @@ mkdir -p runs/m1_2k runs/m2_2k_dup runs/m3_2k runs/m4_2k
 for seed in 42 43 44 45 46; do
   run runs/m1_2k/seed$seed --seed $seed
   run runs/m2_2k_dup/seed$seed --seed $seed --target_per_class 250
-  for s in linear cosine gap sigmoid gamma1.5 gamma2.0 compress05 dupnoise; do
+  for s in linear cosine gap sigmoid gamma1.5 gamma2.0 compress05 dupnoise \
+           compress025 compress01 compress05_dz compress025_dz compress01_dz; do
     run runs/m3_2k/${s}_seed$seed --seed $seed --synth_images $SY/$s/images.npy --synth_labels $SY/$s/labels.npy
   done
   run runs/m4_2k/gap_seed$seed --seed $seed --synth_images $SY/gap/images.npy --synth_labels $SY/gap/labels.npy \

@@ -19,7 +19,7 @@
 |---|---|---|
 | M1 real only | – | `runs/m1_2k/seedS` |
 | M2 duplication | `--target_per_class 250` | `runs/m2_2k_dup/seedS` |
-| M3 linear, cosine, sigmoid, gap, gamma1.5, gamma2.0, compress05, dupnoise | `--synth_images synthetic_sets_2k/<arm>/images.npy --synth_labels synthetic_sets_2k/<arm>/labels.npy` | `runs/m3_2k/<arm>_seedS` |
+| M3 linear, cosine, sigmoid, gap, gamma1.5, gamma2.0, compress05, dupnoise, compress025, compress01, compress05_dz, compress025_dz, compress01_dz | `--synth_images synthetic_sets_2k/<arm>/images.npy --synth_labels synthetic_sets_2k/<arm>/labels.npy` | `runs/m3_2k/<arm>_seedS` |
 | M4 gap, copies dropped | the M3 gap flags + `--synth_drop_flag synthetic_sets_2k/gap/flag_color.npy` | `runs/m4_2k/gap_seedS` |
 
 Seeds: **42, 43, 44, 45, 46**. `--seed` sets `random`, NumPy and torch, so it controls weight
