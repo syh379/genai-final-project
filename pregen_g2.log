@@ -1,0 +1,23 @@
+=== pregen gamma 2.0 epoch 4000  2026-12-01 08:53:37 ===
+700 samples at epoch 4000 in 624.7s -> runs/r2_width128_gamma2.0/.staging/samples_ep4000_g2.0.npz
+=== pregen gamma 2.0 epoch 3500  2026-12-01 09:04:11 ===
+700 samples at epoch 3500 in 629.9s -> runs/r2_width128_gamma2.0/.staging/samples_ep3500_g2.0.npz
+=== pregen gamma 2.0 epoch 3000  2026-12-01 09:14:50 ===
+700 samples at epoch 3000 in 630.3s -> runs/r2_width128_gamma2.0/.staging/samples_ep3000_g2.0.npz
+=== pregen gamma 2.0 epoch 2500  2026-12-01 09:25:29 ===
+700 samples at epoch 2500 in 630.1s -> runs/r2_width128_gamma2.0/.staging/samples_ep2500_g2.0.npz
+=== pregen gamma 2.0 epoch 2000  2026-12-01 09:36:09 ===
+700 samples at epoch 2000 in 629.4s -> runs/r2_width128_gamma2.0/.staging/samples_ep2000_g2.0.npz
+=== pregen gamma 2.0 epoch 1500  2026-12-01 09:46:48 ===
+700 samples at epoch 1500 in 629.9s -> runs/r2_width128_gamma2.0/.staging/samples_ep1500_g2.0.npz
+=== pregen gamma 2.0 epoch 1000  2026-12-01 09:57:27 ===
+700 samples at epoch 1000 in 629.8s -> runs/r2_width128_gamma2.0/.staging/samples_ep1000_g2.0.npz
+=== pregen gamma 2.0 epoch 750  2026-12-01 10:08:05 ===
+700 samples at epoch 750 in 629.1s -> runs/r2_width128_gamma2.0/.staging/samples_ep750_g2.0.npz
+=== pregen gamma 2.0 epoch 500  2026-12-01 10:18:44 ===
+700 samples at epoch 500 in 629.2s -> runs/r2_width128_gamma2.0/.staging/samples_ep500_g2.0.npz
+=== pregen gamma 2.0 epoch 250  2026-12-01 10:29:22 ===
+700 samples at epoch 250 in 627.6s -> runs/r2_width128_gamma2.0/.staging/samples_ep250_g2.0.npz
+=== pregen gamma 2.0 epoch 100  2026-12-01 10:39:59 ===
+700 samples at epoch 100 in 631.3s -> runs/r2_width128_gamma2.0/.staging/samples_ep100_g2.0.npz
+=== pregen gamma 2.0 done 2026-12-01 10:50:38 ===
