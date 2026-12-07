@@ -1,0 +1,43 @@
+{
+ "ckpt": "runs/r2_width128_minority5/ckpt_ep4000.pt",
+ "gamma": 2.0,
+ "epoch": 4000,
+ "base": 128,
+ "schedule": "linear",
+ "steps": 1000,
+ "seed": 0,
+ "bs": 350,
+ "seconds": 2784.4477474689484,
+ "counts": [
+  727,
+  552,
+  56,
+  898,
+  0,
+  0,
+  882
+ ],
+ "n": 3115,
+ "flagged_pixel": 65,
+ "flagged_pixel_per_class": [
+  5,
+  4,
+  2,
+  13,
+  0,
+  0,
+  41
+ ],
+ "ratio_pixel": 0.02086677367576244,
+ "flagged_color": 70,
+ "flagged_color_per_class": [
+  7,
+  4,
+  0,
+  9,
+  0,
+  0,
+  50
+ ],
+ "ratio_color": 0.02247191011235955
+}

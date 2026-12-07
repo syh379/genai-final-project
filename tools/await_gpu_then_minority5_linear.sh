@@ -8,6 +8,12 @@
 # takes whichever card frees first -- GPU 0 when that job ends, or GPU 1 when our own
 # compress0.1 run finishes. It is the only thing probing for a card, so the two runs
 # cannot both claim the same one.
+#
+# NOTE: an earlier version ended the launch line with `exec ... | tee`. exec does not
+# replace the shell when it heads a pipeline, so when the run finished the while loop
+# resumed and restarted the whole script every ~5 min, re-running the scoring each time.
+# It was stopped by pid once noticed. The outputs are deterministic and were verified
+# intact, but the launch now exits explicitly instead of relying on exec.
 set -u
 REPO=/data_new/vchandr2/genai-final-project-minority5
 MINE=$(whoami)
@@ -30,8 +36,9 @@ echo "[$(date +%F' '%T)] waiting for a free GPU" | tee -a "$LOG"
 while true; do
   if g=$(free_gpu); then
     echo "[$(date +%F' '%T)] GPU $g is free, starting linear there" | tee -a "$LOG"
-    exec bash tools/run_minority5.sh linear runs/r2_width128_minority5 linear "$g" \
+    bash tools/run_minority5.sh linear runs/r2_width128_minority5 linear "$g" \
       2>&1 | tee -a "$REPO/min5_linear.log"
+    exit $?
   fi
   sleep 300
 done
