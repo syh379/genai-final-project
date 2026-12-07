@@ -1,0 +1,2 @@
+run,epoch,n,plain_full,plain_crop,shift_flip_invariant,new_catches,lost_catches,seconds
+gsweep_g0.8,4000,700,0.915714,0.918571,0.895714,2,16,2.1

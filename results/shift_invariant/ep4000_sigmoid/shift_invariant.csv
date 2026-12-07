@@ -1,0 +1,2 @@
+run,epoch,n,plain_full,plain_crop,shift_flip_invariant,new_catches,lost_catches,seconds
+sigmoid,4000,700,0.637143,0.652857,0.6,2,28,2.9

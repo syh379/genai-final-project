@@ -1,0 +1,2 @@
+run,epoch,n,plain_full,plain_crop,shift_flip_invariant,new_catches,lost_catches,seconds
+width64_cady,4000,700,0.45,0.45,0.372857,3,57,2.2

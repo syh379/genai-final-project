@@ -1,0 +1,2 @@
+run,epoch,n,plain_full,plain_crop,shift_flip_invariant,new_catches,lost_catches,seconds
+gap,4000,700,0.04,0.045714,0.02,0,14,2.2
