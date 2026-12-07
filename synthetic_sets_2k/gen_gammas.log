@@ -1,0 +1,23 @@
+[gen_synth] device: cuda
+ckpt /data_new/vchandr2/genai-final-project/runs/r2_width128/ckpt_ep4000.pt
+  epoch 4000 base 128 schedule linear
+  counts {'akiec': 184, 'bcc': 141, 'bkl': 20, 'df': 225, 'mel': 0, 'nv': 0, 'vasc': 221}  total 791
+  batch 1: 350/791 (309s)
+  batch 2: 700/791 (622s)
+  batch 3: 791/791 (707s)
+saved images.npy (791, 28, 28, 3) and labels.npy in 707s
+  pixel  flagged   575/791 = 0.7269   per class akiec 128  bcc 99  bkl 15  df 169  mel 0  nv 0  vasc 164
+  color  flagged   707/791 = 0.8938   per class akiec 157  bcc 117  bkl 19  df 202  mel 0  nv 0  vasc 212
+wrote synthetic_sets_2k/gamma1.5/summary.json and grid.png
+[gen_synth] device: cuda
+ckpt /data_new/vchandr2/genai-final-project/runs/r2_width128/ckpt_ep4000.pt
+  epoch 4000 base 128 schedule linear
+  counts {'akiec': 184, 'bcc': 141, 'bkl': 20, 'df': 225, 'mel': 0, 'nv': 0, 'vasc': 221}  total 791
+  batch 1: 350/791 (314s)
+  batch 2: 700/791 (626s)
+  batch 3: 791/791 (710s)
+saved images.npy (791, 28, 28, 3) and labels.npy in 710s
+  pixel  flagged    33/791 = 0.0417   per class akiec 6  bcc 1  bkl 0  df 5  mel 0  nv 0  vasc 21
+  color  flagged    39/791 = 0.0493   per class akiec 6  bcc 1  bkl 1  df 5  mel 0  nv 0  vasc 26
+wrote synthetic_sets_2k/gamma2.0/summary.json and grid.png
+=== gammas done 2026-11-29 13:02:59 ===
