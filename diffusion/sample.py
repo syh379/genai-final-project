@@ -14,6 +14,8 @@ p.add_argument("--bs", type=int, default=350)
 p.add_argument("--steps", type=int, default=1000)
 p.add_argument("--seed", type=int, default=0)
 p.add_argument("--gamma", type=float, default=1.0)
+p.add_argument("--classes", default=",".join(str(c) for c in range(NUM_CLASSES)),
+               help="comma-separated class ids to sample; default all seven")
 args = p.parse_args()
 
 device = get_device()
@@ -24,7 +26,7 @@ model.load_state_dict(ckpt["model"])
 sched = make_scheduler(cfg["schedule"], gamma=args.gamma)
 sched.set_timesteps(args.steps)
 
-labels = np.repeat(np.arange(NUM_CLASSES), args.n_per_class)
+labels = np.repeat([int(c) for c in args.classes.split(",")], args.n_per_class)
 gen = torch.Generator().manual_seed(args.seed)
 out = []
 t0 = time.time()
