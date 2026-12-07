@@ -1,0 +1,12 @@
+[gen_synth] device: cuda
+ckpt /data_new/vchandr2/genai-final-project-compress/runs/r2_width128_compress05/ckpt_ep4000.pt
+  epoch 4000 base 128 schedule compress0.5
+  counts {'akiec': 184, 'bcc': 141, 'bkl': 20, 'df': 225, 'mel': 0, 'nv': 0, 'vasc': 221}  total 791
+  batch 1: 350/791 (311s)
+  batch 2: 700/791 (627s)
+  batch 3: 791/791 (712s)
+saved images.npy (791, 28, 28, 3) and labels.npy in 712s
+  pixel  flagged   480/791 = 0.6068   per class akiec 110  bcc 83  bkl 15  df 132  mel 0  nv 0  vasc 140
+  color  flagged   751/791 = 0.9494   per class akiec 178  bcc 131  bkl 17  df 214  mel 0  nv 0  vasc 211
+wrote synthetic_sets_2k/compress05/summary.json and grid.png
+=== compress done 2026-11-29 12:51:16 ===
