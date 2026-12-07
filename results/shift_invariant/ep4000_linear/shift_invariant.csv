@@ -1,0 +1,2 @@
+run,epoch,n,plain_full,plain_crop,shift_flip_invariant,new_catches,lost_catches,seconds
+linear,4000,700,0.901429,0.907143,0.878571,1,17,2.1

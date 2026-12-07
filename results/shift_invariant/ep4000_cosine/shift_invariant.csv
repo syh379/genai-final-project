@@ -1,0 +1,2 @@
+run,epoch,n,plain_full,plain_crop,shift_flip_invariant,new_catches,lost_catches,seconds
+cosine,4000,700,0.964286,0.968571,0.945714,3,16,2.8

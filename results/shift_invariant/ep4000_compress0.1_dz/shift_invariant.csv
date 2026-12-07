@@ -1,0 +1,2 @@
+run,epoch,n,plain_full,plain_crop,shift_flip_invariant,new_catches,lost_catches,seconds
+compress0.1_dz,4000,700,0.395714,0.405714,0.344286,3,39,2.0
