@@ -1,0 +1,43 @@
+{
+ "ckpt": "/data_new/vchandr2/genai-final-project/runs/r2_width128/ckpt_ep4000.pt",
+ "gamma": 2.0,
+ "epoch": 4000,
+ "base": 128,
+ "schedule": "linear",
+ "steps": 1000,
+ "seed": 0,
+ "bs": 350,
+ "seconds": 5713.838705539703,
+ "counts": [
+  727,
+  552,
+  56,
+  898,
+  0,
+  0,
+  882
+ ],
+ "n": 3115,
+ "flagged_pixel": 134,
+ "flagged_pixel_per_class": [
+  32,
+  5,
+  6,
+  18,
+  0,
+  0,
+  73
+ ],
+ "ratio_pixel": 0.04301765650080257,
+ "flagged_color": 142,
+ "flagged_color_per_class": [
+  18,
+  8,
+  4,
+  9,
+  0,
+  0,
+  103
+ ],
+ "ratio_color": 0.045585874799357946
+}
