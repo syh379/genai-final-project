@@ -1,0 +1,16 @@
+                                                 precision    recall  f1-score   support
+
+actinic keratoses and intraepithelial carcinoma     0.4118    0.4000    0.4058        35
+                           basal cell carcinoma     0.3958    0.4318    0.4130        44
+                  benign keratosis-like lesions     0.5243    0.5143    0.5192       105
+                                 dermatofibroma     0.1538    0.2500    0.1905         8
+                                       melanoma     0.5357    0.4286    0.4762        70
+                               melanocytic nevi     0.9366    0.9357    0.9361       948
+                               vascular lesions     0.6154    0.9412    0.7442        17
+
+                                       accuracy                         0.8329      1227
+                                      macro avg     0.5105    0.5574    0.5264      1227
+                                   weighted avg     0.8346    0.8329    0.8328      1227
+
+AUC: 0.9486123923551204
+Accuracy: 0.8329258353708231
