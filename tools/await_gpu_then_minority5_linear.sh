@@ -17,7 +17,7 @@
 set -u
 REPO=/data_new/vchandr2/genai-final-project-minority5
 MINE=$(whoami)
-LOG=$REPO/min5_linear_waiter.log
+LOG=$REPO/runs/logs/min5_linear_waiter.log
 cd "$REPO"
 
 free_gpu(){
@@ -37,7 +37,7 @@ while true; do
   if g=$(free_gpu); then
     echo "[$(date +%F' '%T)] GPU $g is free, starting linear there" | tee -a "$LOG"
     bash tools/run_minority5.sh linear runs/r2_width128_minority5 linear "$g" \
-      2>&1 | tee -a "$REPO/min5_linear.log"
+      2>&1 | tee -a "$REPO/runs/logs/min5_linear.log"
     exit $?
   fi
   sleep 300
