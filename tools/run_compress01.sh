@@ -21,6 +21,6 @@ echo "[$S] $(date '+%F %T') training done; sampling + scoring on GPU $G"
 python tools/score_checkpoints.py --run $R --once
 python memorization/ratio.py $(ls -v $R/samples_ep*.npz) --subset configs/subset_2k_seed42.json \
   --npz data/dermamnist_corrected_28.npz --demean
-python tools/gen_synth.py --ckpt $R/ckpt_ep4000.pt --out synthetic_sets_2k/$(echo $S | tr -d '.') \
+python tools/gen_synth.py --ckpt $R/ckpt_ep4000.pt --out synthetic_data/synthetic_sets_2k/$(echo $S | tr -d '.') \
   --counts 184,141,20,225,0,0,221
 echo "[$S] $(date '+%F %T') COMPLETE"

@@ -36,13 +36,13 @@ Then sample and score every checkpoint as for compress0.5 (`diffusion/sample.py`
 `memorization/ratio.py` with and without `--demean`), and make the 791-image set for the
 matched-2k classifier from the epoch-4000 checkpoint:
 ```bash
-python tools/gen_synth.py --ckpt $RUN/ckpt_ep4000.pt --out synthetic_sets_2k/${S/./} --counts 184,141,20,225,0,0,221
+python tools/gen_synth.py --ckpt $RUN/ckpt_ep4000.pt --out synthetic_data/synthetic_sets_2k/${S/./} --counts 184,141,20,225,0,0,221
 ```
 (`${S/./}` drops the dot to match `compress05`, e.g. `compress025_dz`.)
 
 ## Send back
 Per run: `train.out`, the `memorization*.csv` files, the grid PNGs, and the
-`synthetic_sets_2k/<name>/` folder. Push to your branch as before; I'll run the classifier arms.
+`synthetic_data/synthetic_sets_2k/<name>/` folder. Push to your branch as before; I'll run the classifier arms.
 
 ## Questions this answers
 - Does squeezing harder (0.25 vs 0.5) delay memorization further, or stop it?

@@ -3,7 +3,7 @@
 **From:** Varun · **Date:** 2026-11-29 · **For:** Cady
 
 Three sets at the counts you asked for, generated on the A5000 so they match the existing
-`synthetic_sets/` (linear, cosine, gap, sigmoid) exactly in sampler, seed and class layout.
+`synthetic_data/synthetic_sets/` (linear, cosine, gap, sigmoid) exactly in sampler, seed and class layout.
 
 | set | checkpoint | γ | flagged pixel | flagged colour |
 |---|---|---|---|---|

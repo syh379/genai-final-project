@@ -25,7 +25,7 @@ for S in compress0.25 compress0.5_dz compress0.25_dz; do
   python tools/score_checkpoints.py --run $R --once
   python memorization/ratio.py $(ls -v $R/samples_ep*.npz) \
     --subset configs/subset_2k_seed42.json --npz data/dermamnist_corrected_28.npz --demean
-  OUT=synthetic_sets_2k/$(echo "$S" | tr -d '.')
+  OUT=synthetic_data/synthetic_sets_2k/$(echo "$S" | tr -d '.')
   echo "[score] $(date '+%F %T') building $OUT"
   python tools/gen_synth.py --ckpt $R/ckpt_ep4000.pt --out $OUT --counts 184,141,20,225,0,0,221
   echo "[score] $(date '+%F %T') $S complete"

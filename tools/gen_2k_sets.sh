@@ -11,9 +11,9 @@ LIN=/data_new/vchandr2/genai-final-project/runs/r2_width128/ckpt_ep4000.pt
 CMP=/data_new/vchandr2/genai-final-project-compress/runs/r2_width128_compress05/ckpt_ep4000.pt
 case "$2" in
   gammas)
-    python tools/gen_synth.py --ckpt $LIN --gamma 1.5 --out synthetic_sets_2k/gamma1.5 --counts $C
-    python tools/gen_synth.py --ckpt $LIN --gamma 2.0 --out synthetic_sets_2k/gamma2.0 --counts $C ;;
+    python tools/gen_synth.py --ckpt $LIN --gamma 1.5 --out synthetic_data/synthetic_sets_2k/gamma1.5 --counts $C
+    python tools/gen_synth.py --ckpt $LIN --gamma 2.0 --out synthetic_data/synthetic_sets_2k/gamma2.0 --counts $C ;;
   compress)
-    python tools/gen_synth.py --ckpt $CMP --out synthetic_sets_2k/compress05 --counts $C ;;
+    python tools/gen_synth.py --ckpt $CMP --out synthetic_data/synthetic_sets_2k/compress05 --counts $C ;;
 esac
 echo "=== $2 done $(date '+%F %T') ==="

@@ -76,7 +76,7 @@ From the epoch-4000 checkpoint of each run, at each γ: four sets. Use gen_synth
 which are C2's/C3's fill to 1,000 per class, `[727, 552, 56, 898, 0, 0, 882]` = 3,115 images,
 all in the five classes this DDPM learned. Flag against the minority subset:
 ```bash
-SY=synthetic_sets_minority5
+SY=synthetic_data/synthetic_sets_minority5
 for g in 1.0 2.0; do
   python tools/gen_synth.py --ckpt runs/r2_width128_minority5/ckpt_ep4000.pt --subset $SUB --gamma $g --out $SY/linear_g$g
   python tools/gen_synth.py --ckpt runs/r2_width128_minority5_compress0.1/ckpt_ep4000.pt --subset $SUB --gamma $g --out $SY/compress01_g$g
@@ -85,7 +85,7 @@ done
 
 ## Send back
 Per DDPM run: `train.out`, `config.json`, the `memorization*.csv` files and grids for both γ, and
-the sample arrays. The four `synthetic_sets_minority5/` folders (images, labels, flags,
+the sample arrays. The four `synthetic_data/synthetic_sets_minority5/` folders (images, labels, flags,
 summary.json, grid), which are what the classifier will use. Push to your branch as before,
 together with the subset json and the sample.py change.
 

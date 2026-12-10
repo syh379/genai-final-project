@@ -15,7 +15,7 @@ S=$1; RUN=$2; TAG=$3; GPU=$4
 REPO=/data_new/vchandr2/genai-final-project-minority5
 SUB=configs/subset_minority5.json
 G=${RUN}_gamma2.0
-SY=synthetic_sets_minority5
+SY=synthetic_data/synthetic_sets_minority5
 EPOCHS="100 250 500 750 1000 1500 2000 2500 3000 3500 4000"
 
 source /data_new/vchandr2/miniconda3/etc/profile.d/conda.sh

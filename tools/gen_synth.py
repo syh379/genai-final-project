@@ -106,7 +106,7 @@ def _pick_device():
 
     MPS matters because this script is handed to teammates on Macs. Note that MPS and CUDA
     do not agree bit-for-bit, and the differences compound over 1,000 denoising steps, so a
-    set generated on MPS will NOT match the CUDA sets in synthetic_sets/. Use it for its own
+    set generated on MPS will NOT match the CUDA sets in synthetic_data/synthetic_sets/. Use it for its own
     downstream runs, not for comparison against ours.
     """
     if torch.cuda.is_available():
